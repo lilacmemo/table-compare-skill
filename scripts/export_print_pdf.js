@@ -9,7 +9,8 @@ const path = require('path');
 const BASE = 'https://127.0.0.1:8124/' + encodeURIComponent('对比工程') + '/index.html?autoload=0';
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'out', 'pdf');
-const SAMPLE = 'samples/打印-PDF-多元素样本.xlsx';
+const SAMPLE = process.env.PRINT_SAMPLE || 'samples/打印-PDF-多元素样本.xlsx';
+const OUT_NAME = process.env.PRINT_OUT || 'sjs-print.pdf';
 
 (async () => {
   const b = await chromium.launch({ channel: 'msedge', headless: true });
@@ -18,7 +19,7 @@ const SAMPLE = 'samples/打印-PDF-多元素样本.xlsx';
   p.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 140)));
   await p.goto(BASE, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => window.APP && APP.booted === true, null, { timeout: 90000 });
-  await p.evaluate(async (f) => APP.loadSample(f, '打印-PDF-多元素样本.xlsx'), SAMPLE);
+  await p.evaluate(async ([f, n]) => APP.loadSample(f, n), [SAMPLE, path.basename(SAMPLE)]);
   await p.waitForTimeout(1500);
 
   // 先注册中文字体：gc.spread.sheets.pdf 只内置 14 种西文标准字体，不注册中文
@@ -62,7 +63,7 @@ const SAMPLE = 'samples/打印-PDF-多元素样本.xlsx';
     setTimeout(() => { out.timeout = true; resolve(out); }, 60000);
   }));
   if (r.b64) {
-    fs.writeFileSync(path.join(OUT, 'sjs-print.pdf'), Buffer.from(String(r.b64).replace(/^data:[^,]+,/, ''), 'base64'));
+    fs.writeFileSync(path.join(OUT, OUT_NAME), Buffer.from(String(r.b64).replace(/^data:[^,]+,/, ''), 'base64'));
     delete r.b64;
   }
   console.log(JSON.stringify({ ...r, b64: undefined }));

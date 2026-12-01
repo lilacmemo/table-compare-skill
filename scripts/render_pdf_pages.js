@@ -35,7 +35,7 @@ const PDF = path.resolve(pdf);
   // 裁白页：查看器背景是灰色，页面是白纸，取最大近白矩形
   const { execFileSync } = require('child_process');
   try {
-    execFileSync('python', [path.join(ROOT, 'tools', '_crop_pdf_pages.py'), prefix], { stdio: 'inherit' });
+    execFileSync('python', [path.join(ROOT, 'tools', 'crop_pdf_pages.py'), prefix], { stdio: 'inherit' });
   } catch (e) {
     console.log('crop 失败', e.message);
   }

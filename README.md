@@ -91,6 +91,9 @@ references/
   spreadjs-feature-inventory.md  官方功能清单
   SpreadJS 功能清单（v19.2）.xlsx  清单原始数据
 scripts/                     可复用脚本（样本构造/探针/跑批/拼图/自检）
+  MAP.md                     脚本索引：链路顺序、各脚本作用与约束、旧名对照；**先读这个**
+  run_cases.js 等链路脚本     与对比工程 tools/ 同名同内容，需复制进目标工程 tools/ 再跑
+  _superseded/               被改名取代的旧快照（io_* 那批），勿用
 templates/dual-pane-harness/ 可直接起跑的双栏工程骨架
 ```
 

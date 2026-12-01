@@ -35,20 +35,29 @@ description: 表格类 SDK（SpreadJS/Univer/Handsontable/ag-Grid 等）功能�
 
 **架构、契约、命令、最小复刻清单** → `references/workbench-architecture.md`。新增模块只写一个 `js/cases/<模块>.js`（产出 `{id,name,sjs,uni,note}` 四元组），装配层不动。
 
-**六模块实测结果（同一工程内复跑，报告在 `对比工程/docs/`）**：
+**最新定稿数字（2026-11-27 · 交付包 v2.6，12 个模块，报告在 `对比工程/docs/`）**：
 
-| 模块 | 用例 | 可判 | SpreadJS | Univer Pro |
+| 模块 | 用例/可判 | SpreadJS | Univer Pro | 报告 |
 | :-- | :-: | :-: | :-: | :-: |
-| 图表 | 103 | 103 | 87（84.5%） | 81（78.6%） |
-| 打印与 PDF | 35 | 35 | 35（100%） | 19（54.3%） |
-| 工作表 / 工作簿 | 127 | 127 | 118（92.9%） | 94（74.0%） |
-| 格式与条件格式 | 137 | 124 | 122（98.4%） | 95（76.6%） |
-| 表 / 排序 / 筛选 / 验证 | 46 | 46 | 46（100%） | 28（60.9%） |
-| 公式 | 519 函数 / 504 进分母 | 504 | 支持 494（98.02%）· 准确 448（91.80%） | 支持 491（97.42%）· 准确 324（66.80%） |
+| 图表（63 类型画面判定） | 63 | 一致 37（58.7%）· 可用 63/63 | 一致 48（76.2%）· 可用 59/63 | 01 |
+| 打印与 PDF（字段层） | 35 | 35（100%） | 19（54.3%） | 02 |
+| 工作表 / 工作簿 | 141 / 128 | 125（97.7%） | 93（72.7%） | 03 |
+| 格式与条件格式 | 181 / 174 | 157（90.2%） | 118（67.8%） | 04 |
+| 表 / 排序 / 筛选 / 验证 | 76 / 75 | 75（98.7%） | 39（51.3%） | 05 |
+| 公式（双分母） | 519 / 504 | 支持 494 · 准确 448 | 支持 491 · 准确 439 | 06 |
+| 绘图对象 | 89 / 85 | 79（92.9%） | 74（87.1%） | 07 |
+| 数据透视表 | 71 | 63（88.7%） | 53（74.6%） | 08 |
+| 表单控件 | 43 | 43（100%） | 0（0%） | 09 |
+| 设计器 Ribbon（对 Excel 224 控件） | 224 | 128（57.1%） | 60（26.8%） | 10 |
+| 剪贴板与粘贴 | 76 | 67（88.2%） | 39（52.7%） | 12 |
+| 界面可配置性（S/P/N，不设 Excel 列） | 54 | 53 / 1 / 0（98.1%） | 31 / 8 / 15（57.4%） | 18 |
 
-> 图表 88→87 是 2026-11-06 用户定 UI 降级口径后改的：`K1` 3D 图表类型 API 通过但渲染成平面 2D，判 FAIL。
-> 打印模块这一行的 35 项只覆盖**配置字段可读写**。另有两组独立口径，**都不并入 35 项分母**：①页面设置**导入保真**（Excel oracle 为准）SpreadJS **8/8**、Univer **2/8**；②**打印元素支持矩阵 21 项**（一致/降级/丢失）SpreadJS **19/0/2＝90.5%**、Univer **11/3/7＝52.4%**。详见 `02-打印与PDF.md` §2.5 / §2.8。作业细则见 `references/print-pdf-module.md`。
-> 公式行是**两个分母**：支持度 ÷ 500（含 5 条易失函数、`IMAGE`），准确度 ÷（支持数 − 该家支持的易失数）= 485 / 483。作业细则见 `references/formula-module.md`。
+> 图表是 Univer 唯一反超的模块（画面一致率 48 vs 37），但可用率 59/63 vs 63/63、API 配置 81/103 vs 88/103 都落后——**报哪个口径都要写明口径**。
+> 打印另有元素层 21 项单列：SpreadJS 19/0/2＝90.5%、Univer 11/3/7＝52.4%，不与 35 项字段层混算。
+> 公式准确度分母 = 该家支持数 − 该家支持的易失函数数，两家不同分母，不能直接比绝对值。
+> 界面可配置性 SpreadJS 列全部来自界面量测，Univer 列是配置项核实（未做界面量测），证据强度不对等，引用时必须带上这句。
+
+**报告与交付形态（v2.6 定）**：每模块一份 md，结构固定为「结论先行 → 导入导出 → 三方截图 → API PASS/FAIL」，末附逐条用例表；合并报告由脚本从各报告取数，禁止手写。交付包 = 17 份报告 + 3 份性能文档 + 合并 HTML + 用例总表 + 销售/售前两份 docx；`vendor/` 与 `license.js` 永不入包。
 
 ## 主流程（v4，2026-11-06 用户定版：样本先行）
 
@@ -115,7 +124,8 @@ node scripts/preflight_univer.js --root <工程根> --module comment,filter \
 - COM 细节见 pitfalls：曲面/股价图需先绑数据再改类型；新式图表需先选数据区再 AddChart2；`SetSourceData` 必须指定 PlotBy；PS 二维数组字面量传 COM 失败；PS 5.1 `Value2` 对 int/DateTime 抛 `InvalidCastException`（批量写值优先走 openpyxl）。
 
 ### 第 2 步：建立基准清单（从样本反推）
-- 选定功能模块，以 Excel 对象模型为基准，把配置项**拆到颗粒度**（不是"支持饼图"，而是"饼图扇区分离""刻度标签旋转角度"这种粒度），分 10～12 组约 100 项。
+- **先做出来，再写进清单**：每一个用例必须先在 Excel 里造出来、能读回、能看见效果，才配进基准。造不出来的项不是用例，删掉——不许靠"规范里有""某某库支持""Excel 应该能"反推（细则与事故见 verdict-framework **判定红线 ③**）。
+- 选定功能模块，以 Excel 对象模型为基准，把配置项**拆到颗粒度**（不是"支持饼图"，而是"饼图扇区分离""刻度标签旋转角度"这种粒度），分 10～12 组约 100 项。清单每行必须能回答两句：**Excel 侧怎么设**、**Excel 侧怎么读回**；答不上来就是编的。
 - 图表模块直接复用 `references/dimensions-template.md`（A～L 必测 + M/N 可选扩展）。
 - 每项记录：Excel 基线行为 + 参评方结论（**API 类模块一律 PASS/FAIL，只按公开 API 判**；图表类模块的"导入保真/仅界面可改"仍用 S1～S5，见 verdict-framework）+ 证据来源（文档查证/对象层实测/渲染层截图，**报告里用文字列标注，不用 emoji 小图标**——用户实战反馈：图标太多看不懂含义）+ API 名称 + 文档 URL。
 
@@ -444,8 +454,87 @@ P1～P4 判 FAIL 不是"设不进去"，而是**设进去也打不出来**（预
     - 两起事故：B7「自定义表样式」判 SpreadJS 不可用，真因是给 `TableTheme` 的样式槽位传了普通对象 `{backColor:'#FFD966'}`，官方要求 `new TableStyle(...)`；换成实例后四条路径全通（A1 底色 `#FFD966`、`toJSON` 保留主题）。D14「中文排序」判只按码点序，真因是没传 `compareFunction`；补 `localeCompare(zh)` 后与 Excel 逐值相同。
     - 两条通用规则：**① 样式/主题/配置类参数一律用 SDK 构造器实例**，报错里出现 `v.h5`、`e.h0` 这种压缩短名时，先怀疑自己传错类型；**② 默认行为不符 Excel 先找补齐参数**（`compareFunction` / `locale` / `ignoreHidden` / 选项对话框），补齐后能对齐就判 PASS，把"默认规则差异"写进差异说明而不是缺口。
     - 纪律：一条 FAIL 的说明列必须写清「试过哪些参数、补哪个参数能对齐」；判 FAIL 前跑一次最小对照（同路径改官方写法再跑一遍），两次结果不同即是探针问题。附带：`table.styleName` 在当前 SpreadJS build 是**字符串属性**不是方法，文档写法不等于实现。
-    - 详见 pitfalls 76 / 77。
+    - **③ 枚举值一律从 `univerAPI.Enum.*` / `GC.Spread.Sheets.*` 打印出来取，不手写字符串**。C7/C8 对角线事故：note 写「setter 只认 bltr」，实际 `setBorder('bltr')` 静默丢弃、`setBorder('bl_tr')` 才落库（Univer 同时存在 `'tlbr'` 与 `'bl_tr'` 两套写法）。**读回是 `{}`（字段全空、不抛错）= 参数值被过滤**，先查枚举再归因产品。
+    - 详见 pitfalls 76 / 77 / 80。
 
+27. **不许编造测试 case：Excel 自己做不到的功能，不进基准**（2026-11-16 用户定版，细则见 verdict-framework **判定红线 ③**）。
+    - 事故：格式模块 A6「下划线颜色（与字色独立）」。功能点是照 OOXML `CT_Font` 的 `<uColor>` 反推写进清单的，但 Excel `Range.Font` 根本没有 `UnderlineColor`，写进 xlsx 的 `<uColor>` 另存时被整条丢弃。样本那行实际只造出「深红字 + 单下划线」，与清单声称的「蓝下划线 + 红字」不符——**从造出来那天起就没实现过声称的效果**，却一路进了分母，还被写成「两家共同短板」。同类：C11 圆角边框、J3 apply\* 标志位（Excel 只写不读）。三条剔除后格式模块 158 → 155。
+    - **三问全否就删**：Excel UI 能设吗 → 对象模型有属性吗 → 另存后属性还在、画面变了吗。三问全否 = Excel 没这个能力，该用例**不进分母、不进共同短板、不进模块通过率**；样本行可留作对照锚点，但必须标「仅锚点、不判定」。
+    - **共同短板是假 case 的天然藏身处**：两家都 FAIL 的项没人会反驳（"两家都没有嘛"）。汇总「两家共同短板」前必须逐条复核基准是否存在。
+    - **取材只认 Excel 本体**：OOXML / ECMA schema 允许 ≠ Excel 实现；openpyxl / xlsxwriter 能写 ≠ Excel 认；参评方文档里有 ≠ Excel 有基准；"Excel 应该能"不算证据。
+    - **名字里带版本号（`（SJS V17）` / `（Univer 1.3）`）的用例八成来自参评方文档**，用前必须在 Excel 里造一遍。E25「格式串内嵌公式」`TEXT(B0,"#,##0")` 就是这样混进来的：Excel 设这个 NumberFormat 直接抛错，实际是无基准项，已与 A6 / C11 / J3 同处理（分母 155 → 154）。
+    - 详见 pitfalls 78 / 84。
+
+28. **判据名称也要实测：不许借用隔壁产品（PPT / Word）的词表**（2026-11-16 用户定版，细则见 verdict-framework **判定红线 ③ 事故二**）。
+    - 事故：格式模块 B7 原判「渐变类型（射线/矩形/路径/从角）」两家 FAIL，并计入「共同短板」。用户点开 Excel「渐变填充」只有六项，一句话证伪——「射线/矩形/路径/从角」是 **PowerPoint 形状填充**的说法，Excel 单元格 `<gradientFill>` 只有 `linear` / `path` 两个 type。
+    - Excel 真实基准：「设置单元格格式 → 填充 → 渐变填充 → 底纹样式」六项——水平、垂直、斜上、斜下、角部辐射、中心辐射（线性 `degree` 0/90/45/135，辐射 `path` 四边内缩）。
+    - 实测后 SpreadJS 六种全通（写入读回见 `out/data/_probe-b7-write.json`，导入读回见 `_probe-b7-grad.json`；传 `circle`/`rect`/`shape` 会退化成线性）→ FAIL 改 PASS；共同短板 8 → 7、SpreadJS 145 → 146（分母仍 155）。
+    - **与第 27 条同一种失手**：都是在探针里直接写结论（A6 写 `none()`、B7 写 `failWhy`），跳过了 set/read。**凡是没留下写入与读回记录的 FAIL 项都要复查。**
+    - 纪律：判据名必须能在 Excel 自己的对话框或对象模型里指到同一个控件；出现「射线 / 艺术字 / 三维旋转 / 柔化边缘 / 棱台」这类隔壁产品味的词，先停下来查；判 FAIL 要能贴出 set 调用与读回值。
+    - 详见 pitfalls 79。
+
+29. **用例参数必须与样本/真值逐字对齐，值断言不许用「包含」**（2026-11-16，E17/E19）。
+    - 事故一：探针把样本里的 `[Red]` / `[Blue]` 手写成 `[红色]` / `[蓝色]`，Univer 本可 PASS 却判 FAIL，note 还把"探针手写错误"写成产品结论（「两家都不认中文色名」）。回 `styles.xml` grep 一下就推翻。
+    - 事故二：期望值从 `-12.50` 改成 `12.50` 后，SJS 读回 `-12.50` 被判 PASS——`judge` 的字符串分支是 `indexOf` 包含匹配。
+    - 纪律：① 格式串 / 枚举值 / 期望值能从句柄文件读到的，一律不手打；手打得写清为什么与样本不同。② 值断言（格式化文本、枚举名、布尔、数字）必须精确相等，`exact: true`；包含匹配只留给"读回是一段描述"的场景。
+    - 附带 Excel 规则：格式段里没有负号占位符时，负值显示绝对值（`[Red][<0]0.00` 对 -12.5 出 `12.50` 红字）。
+    - 详见 pitfalls 81 / 82。
+
+30. **没有 Excel 基准的功能不列判定表**（2026-11-16，用户定版）。
+    - 「SpreadJS 独有 / 特有」这类条目既不能与 Excel 对照，也不构成选型结论；"独有"的定性还极易出错（Univer 有 padding、有 sparkline，只是不在条件格式里）。整批从用例集与探针移除，不给 PASS/FAIL。
+    - 要讲扩展能力，另写选型章节；判定表只放有基准的项。
+    - 详见 pitfalls 83。
+
+31. **枚举值存在 ≠ 引擎解释它：依据类参数要用「分歧实验」判定**（2026-11-16，按图标排序）。
+    - 事故：`GC.Spread.Sheets.SortBy` 枚举里有 `icon`，`sortBy:'icon'` 返回 `true`、`getSortState()` 也原样读回，据此把 SpreadJS 排序依据记成 4 种。实测比较仍按单元格值——官方 `sortInfo` 只有值 / 底色 / 字色 / 自定义四种接口类型。
+    - 四层信号只到「记录」为止：**枚举里有 → 调用返回 true → 状态读回 → 构造分歧后结果变了**，只有第四层能证明参数被解释。
+    - 判别法：让被比较维度与主维度给出不同顺序。图标排序用 `reverseIconOrder(true)`（高分显示低档图标，按图标升序应得值降序）；颜色排序把颜色与值打乱对应。
+    - 反方向同样成立：结果与默认相同 ≠ 不支持，可能是实验没构造出差异。找不到构造办法就写「未测」，不写「支持」也不写「缺失」。
+    - 详见 pitfalls 85。
+
+32. **一条用例的格式串 / 值 / 期望显示，三个要素必须取自样本里的同一格**（2026-11-16，E23 / E8）。
+    - 反面 ①：判据串抄的是 Excel 的 `NumberFormat` 回读值（`0!.0,"万"`），不是样本文件里的写法（`0\.0,"万"`）。Excel 会把 `\.` 规范化成 `!.`，抄回读值等于给引擎喂一个文件里根本不存在的串。
+    - 反面 ②：值也手写（0.142857、0.5677999、1234.5678），换回样本值后 E8 由 PASS 翻 FAIL——手写的值刚好遮住缺陷。
+    - 做法：样本用 Excel 打开，逐格导出 `Value2 + Text + NumberFormat`（`tools/_dump_sample_truth.ps1`），用例表逐条对；对不上先改用例，不改结论。
+    - `!` 不是 SpreadJS 专有：Excel 对象模型认 `!`（设 `\.` 回读成 `!.`），但另存后文件里仍写 `\`，所以 xlsx 文件层只有 `\`，引擎只认 `\` 也不影响迁移。用例名带 `（SJS Vxx）` 不等于能力专有。
+    - 详见 pitfalls 86 / 87。
+
+34. **返回 true ≠ 生效：参数形状先对齐源码，再判能力缺失**（2026-11-17，B6 筛选按钮 / B7 表主题 / E13 区域按钮）。
+   - 判 FAIL 之前先做两件事：① 从产物里读方法定义，确认形参与被解构的键名；② 用「状态读回」而不是「返回成功」当判据。Univer `setTableFilterButtons(tid, {showFilterButton:false})` 返回 true 但空转，真实形状是 `{columns:{列ID:布尔}}`；`addTableTheme` 第一参数是表 ID 且 themeJson 必须带 `name`。
+   - 「在 B 里找不到」只有配合「A 里有」才构成缺口。区域级「隐藏筛选按钮但保留条件」Excel 自己就没有（`Filter` 对象全只读），只有表格有 `ShowAutoFilterDropDown`，所以不能记成 Univer 的缺口。
+   - 复跑前先钉版本：对比台默认已切 Univer 1.5.0，判词锚在 1.3.1 的文档必须带 `?uni=131`（`node tools/run_cases.js table --uni=131`），否则等于拿两版数字对一份结论。
+33. **显示文本逐字比，差小不免责；说「规则不同」必须摆对照点**（2026-11-16 用户定版，E8）。
+    - 数字格式以 Excel 该格的 `Cell.Text` 为准逐字比对，不设容差；差值小、属逼近 / 舍入规则差异的**同样判 FAIL**——迁移后同一格显示成两个值，文本引用、打印、导出都会跟着错。
+    - 原因分两档写，不能混：**精度不足**（引擎算得粗，如 `h:mm:ss` 对 0.5678，Excel 13:37:38、SpreadJS 13:37:37）与**规则不同**（引擎换了逼近路径，甚至更接近原值，如 `# ?/??` 对 3.14159，SpreadJS 14/99、Excel 1/7）。
+    - 断言「规则不同」必须附对照点：同串在 0.4142（两家 41/99）、`# ?/???`（两家 3 16/113）、`# ?/?`（两家 3 1/7）上完全一致，分歧只在「0.14159 + 两位分母」这一组合。
+    - 两条禁语：不许写「不支持分数格式」（`# ?/?`、`# ?/???` 全对），不许写「差别可忽略」（客户界面看到的是两个值）。
+    - 详见 verdict-framework「格式模块：显示文本逐字比」/ pitfalls 88。
+35. **界面会拦 ≠ API 会拦：写「不支持」之前先走一遍界面**（2026-11-17，表名重名）。
+    - SpreadJS `Table.name('已有名')` 撞重名不抛错、不返回 false，返回的是**表对象自己**（链式 setter），成功与失败同值；只有 Designer 的「表名称」框会弹「此名称已存在。名称必须是唯一的。」。该提示在 `designer.all.min.js` 的「表格名称」命令里**先扫全簿表名再决定弹框**，命中即 return，压根不进核心 API——所以 API 层永远测不到。
+    - 同理，建表重名：Univer 不报错，自动改名成 `sheets-table.tablePrefix2`（资源键没翻译，像乱码）；Excel 与 SpreadJS 直接抛错。三家都拦住了，不构成能力差距，差距只在「怎么告诉你」。
+    - 纪律：① 返回 `this` 的 setter，返回值零信息量，只能用状态读回或界面行为判；② 「界面弹框」与「API 抛错」要分别写，读者按 API 写代码、按界面判产品成熟度；③ 报表里失败说明统一写「失败原因：」，不写「抛错」——后者会跟正文的「不报错」自相矛盾。
+36. **界面没反应，先查渲染方在不在自己的产物里，再谈产品有没有这个 UI**（2026-11-17，Univer 表头漏斗 / 插入表格入口）。
+    - 现象三连：表头不画漏斗、Ribbon 找不到「插入表格」、表级操作入口一个都没有，而 `setTableFilterButtons` 状态读回一切正常。真因是产物只装了数据层 `@univerjs/sheets-table`，缺渲染层 `@univerjs/sheets-table-ui`（Apache-2.0，公开 npm 可拉，任何 preset 都不带）。
+    - 两条判别动作：① 把插件注册清单按能力配对列出来，找「唯一不成对」的那个（同一能力通常 `X` + `X-ui` 两个包，本工程 22 个插件里只有 Table 不成对）；② 在 bundle 里搜渲染 key（`sheets-table-filter-button` 在=有渲染方，搜不到=缺件），比截图更早能定论。
+    - 补齐后的证据链（同一份 1.5.0，只多这一个包）：数据 tab 多出「表格」按钮、右键多出「表格插入 / 表格删除」、表头三列出现漏斗；`setTableFilterButtons` 关一列 → 只有那一格漏斗消失（12×7 像素块）、置回 → 逐像素复原。
+    - 纪律：① 结论写「产物缺件」不写「产品不支持」，否则子项截图一打脸整章判定连带被质疑；② 补包后必须复跑整批用例并**逐项比对判定**——本轮 76 项在两份产物上完全一致，这条「一致」本身就是要写进报告的证据（说明表 UI 只影响界面、不影响 API）；③ 落盘数据的 `env.univer` 与页面角标都要跟着开关走，不许写死（曾一路标着 1.3.1，实际跑 1.5.0，溯源链断掉）。
+
+
+37. **facade 对象不能只看自有属性：方法全在原型链上**（2026-11-17，Univer 切片器）。
+    - 现象：`worksheet.getSlicers()` 返回的对象，`Object.keys` 只有 `unitId / subUnitId / _viewId / _drawingId / _injector`，看着像个空壳，于是写成「只返回宿主字段 / 状态不可读」。打到原型上一看 40+ 方法：`getSelection()` 直接读回 `{ mode:'include', values:[{ type:'string', value:'华北' }] }`。
+    - 实测闭环（写、清、增删都要走一遍）：`setSelection` 改华东 → 返回 true、可见行跟着变、读回一致；`clearFilter()` → `{ mode:'all' }`、8 行全显；`newSlicer(列ID)` → builder → `insertSlicer()` 使切片器 1→2、`remove()` 回到 1。
+    - 判别动作：① 用 `Object.getOwnPropertyNames` 沿原型链走到底，**不许用 `Object.keys` / `JSON.stringify` 判能力**（后者还会因循环引用抛错，看着更像"对象是坏的"）；② 可疑方法直接调一次，同步看返回结构、异步 await 看副作用；③ 「没有 getter」与「getter 返回的对象看上去是空的」是两件完全不同的事。
+    - 纪律：对 `F*` 开头的 facade 类（`FWorkbook` / `FWorksheet` / `FRange` / `FSheetSlicer`…）一律按原型判能力；离线先查 `node_modules/@univerjs-pro/*/lib/types/facade/*.d.ts` 的签名，再上页面实测，两步都做完才写结论。
+
+38. **「界面上没有某某按钮」要按坐标点一次再下结论**（2026-11-17，Univer 切片器多选 / 清除）。
+
+39. **「界面上没有 X」要给入口清单，不能只凭关键词搜不到**（2026-11-17，Univer 汇总行 UI）：列全 Ribbon 各 tab / 单元格右键 / 表头右键 / 表名菜单 / 设置对话框，逐个打开截图为证。
+
+40. **文档只写本轮结果：方法进 skill，历史进归档**（2026-11-17 用户定版）：正文不写判定口径、不写「1.3.1 复跑差异 0 条」这类过程；章节与图号从 1 开始，不出现 0 起编号。
+    - 现象：切片器对照图写「Excel 与 SpreadJS 有「多选」「清除筛选器」，Univer 没有」。实际 Univer 面板标题栏右端两枚图标就是它们，只是画在画布里的 12×12 小图标，缩略图看不清。
+    - 实测：点「多选」再点华北 → 选中 `[华东, 华北]`（追加）、可见行 5/7/8/10/11；点「清除筛选器」→ `{ mode:'all' }`、8 行全显。源码侧一致：`@univerjs-pro/sheets-slicer-ui` 的 locale 有 `action.multiSelect` / `action.clear`，组件 `labels` 里也有 `clear` / `multiSelect`。
+    - 判别动作：① 从截图量出控件坐标再 `page.mouse.click`，点不动是坐标问题、不是控件不存在；② 画布内绘制的控件没有 DOM、没有 title、hover 无 tooltip，`querySelectorAll` 空不能作为「没有」的证据；③ 先读 locale 里的 `action.*` / `title.*` 反推界面按钮，再点击验证。
+    - 纪律：**改结论必须同时改图内说明与图注**。这张图一度还挂着已被推翻的「只留五个宿主字段」旧注，图和正文会互相打脸。
 
 ## 产出物清单
 
@@ -480,7 +569,9 @@ P1～P4 判 FAIL 不是"设不进去"，而是**设进去也打不出来**（预
 - `references/verdict-framework.md` — 保真层/可编程层两分法 + 可修改性四通道 + 竞争话术规则
 - `references/api-probe-method.md` — **API 支持度与友好性探针法**（五步管线 + PASS/FAIL 二值判定 + 五维友好性评分口径 + 27 条陷阱清单；核心原则"运行时没有某个方法 ≠ 没有这个能力""A 环境看不到 ≠ B 环境不支持"）
 - `scripts/` — 可复用脚本：
-  - **单工程对比台（2026-11-06 增补，六模块统一复跑）**：`io_serve_https.js`（HTTPS 静态站 + `/universer-api/*` 反代，**不能删 `content-encoding`**，`set-cookie` 要摘 `Domain`/`Secure`）→ `univer_pro_bundle_build.js`（esbuild 打 25MB Pro bundle，license 从客户文件读）+ `univer_bundle_entry.js`（**插件与 facade 成对注册**，逐项 try 并写入 `window.__proExtraPlugins` 自证）→ `io_run_cases.js`（通用跑批，落 `out/data/<模块>-cases.json`）→ `io_capture.js`（导入截图 + 导出 xlsx + **导出后重开截图** `<模块>-<side>-rt.png`；内含 `setActiveSheetIndex`、按表名对齐、跳过 `Evaluation Version` 表、`showRow(frozenRowCount())` 视口复位四处修复）→ `io_diff.py`（导出文件双层比对：zip 部件层 + openpyxl 内容层，chartEx 单列）→ `io_compose_figure.py`（拼对比图：默认并排 / `--doc` 竖排文档版 / `--rt` 往返版）→ `io_gen_case_tables.js`（cases.json → 文档末尾「附录 A 逐条表」，幂等、单元格净化、边界安全截断）；`formula_oracle_build.py`（`data_only=True` 抽 Excel 缓存值成 oracle JSON）
+  - **单工程对比台（2026-11-06 增补，六模块统一复跑）**：`serve.js`（HTTPS 静态站 + `/universer-api/*` 反代 + 本机 xlsx 转换 `/local-exchange`，**不能删 `content-encoding`**，`set-cookie` 要摘 `Domain`/`Secure`）→ `univer_pro_bundle_build.js`（esbuild 打 25MB Pro bundle，license 从客户文件读）+ `univer_bundle_entry.js`（**插件与 facade 成对注册**，逐项 try 并写入 `window.__proExtraPlugins` 自证）→ `run_cases.js`（通用跑批，落 `out/data/<模块>-cases.json`）→ `capture_io.js`（导入截图 + 导出 xlsx + **导出后重开截图** `<模块>-<side>-rt.png`；内含 `setActiveSheetIndex`、按表名对齐、跳过 `Evaluation Version` 表、`showRow(frozenRowCount())` 视口复位四处修复）→ `diff_io.py`（导出文件双层比对：zip 部件层 + openpyxl 内容层，chartEx 单列）→ `shoot_excel_io.py`（一个 Excel 会话抓完所有模块的基准栏，只 `DispatchEx` 一次）+ `compose_io_three_col.py`（**三栏横排** Excel 365｜SJS｜Univer，2172px，PPT 直接可用；**旧的 `compose_io_figure.py` 已停用**——只拼两栏、缺基准栏，其 `--doc` 分支还会静默覆盖三栏图，现只留空壳拦截）→ `gen_case_tables.js`（cases.json → 文档末尾「附录 A 逐条表」，幂等、单元格净化、边界安全截断）；`formula_oracle_build.py`（`data_only=True` 抽 Excel 缓存值成 oracle JSON）
+  - **交付打包**：`build_delivery_all.py`（各模块 md + cases.json → 合并 HTML 报告与用例总表，数字只从 JSON 取，禁止手写）→ `pack_delivery_all.py`（按 `docs/00-交付清单与阅读指引.md` 装包并按版本号出 zip；`vendor/`、`license.js` 永不入包；旧目录改名为 `-old-时间戳` 而非删除）
+  - **打印元素矩阵一键重算**：`build_print_matrix_verdict.py`（`print-matrix-items.json` → 判定 JSON + `js/cases/print-elements.js`）→ `rebuild_print_matrix.ps1`（串起判定、复核页、截图，`-SkipSample` 约 5 秒只重算判定）
   - 造数：`make_baseline_charts.ps1`（63 图）、`make_batch1_styled.ps1`（批次 1 逐项显式样式 21 图）、`make_batch2_styled.ps1`（批次 2 系列与高级元素显式样式）、`make_styled_chart.ps1`（单图三向验证样本）
   - 格式/条件格式全量样本：`make_style_cf_samples.ps1`（COM 一次产出单工作簿 12 sheet、A～K 135 项用例，D 组内置同文本同列宽只改属性的对照组）+ `patch_cf.py`（COM 造不出的规则直接补 sheet XML，含 dxfs 与 x14 层）
   - SpreadJS：`runner.js`+`test.html`（导入实测）、`extract_sjs_models.py`（toJSON→chartSpace 配置提取）、`sjs_create_types*.js`（逐类型代码新建实测：枚举遍历+读回核对+渲染截图）
@@ -497,6 +588,6 @@ P1～P4 判 FAIL 不是"设不进去"，而是**设进去也打不出来**（预
   - **工作表 / 工作簿层样本（2026-11-06 增补，样本先行的首个落地）**：`build_samples_worksheet.py`（openpyxl 造 15 sheet：表管理/三态可见性/保护矩阵/冻结/三级分组/隐藏行列/网格线缩放/搜索靶子/docProps/UsedRange 四档/RTL/背景图，并包级注入 `docProps/custom.xml`）→ `annotate_worksheet_sample.ps1`（COM 补背景图与批注、23 项回读断言、`SaveAs` 重存成 Excel 本体产物）→ `verify_sample_worksheet.py`（解包 43 项包级断言）
   - **工作表 / 工作簿 API 层（2026-11-06 增补，127 项）**：`api_probe_worksheet.js`（A～L 12 组 127 项探针表，每项独占临时表 `__p<ID>`，换模块只改 SPEC）→ `api_run_probe_worksheet.js`（双端跑批，内置单项超时 + 逐项打点，出 `out/api-ws.json`）→ `api_gen_report_worksheet.js`（判定表生成 + Pro 改判表 `PRO`，改判来源在文件内可见）；自检三件套 `api_ws_diag1/2/3.js`；线上 Pro 补测 `univer_pro_outline_probe.js` / `univer_pro_caps_probe.js` / `univer_pro_surface_dump.js` / `univer_pro_permission_probe.js` / `univer_pro_outline_evt.js`
   - **打印 / PDF 字段矩阵（2026-11-06 增补，SJS 35 项 vs Univer Pro 19 字段）**：`print_pro_field_matrix.js`（Pro 线上逐字段「设置→print→拦 BeforeSheetPrintConfirm 事件→读回→cancel」，35 个用例，出 `out/pro-print/print-matrix-pro.json`）、`print_pro_effect_check.js`（改纸张/方向看输出画布尺寸是否跟着变）；本地侧 `测试工程/tools/print_api_matrix.js`（SJS 35 项 + OSS 16 项）
-  - **读数口径与局部取证（2026-11-06 晚增补）**：`formula_readback_probe.js`（同一格同时读 `getValues()` / `getDisplayValue()` / 快照 `cellData.v` / 数字格式，区分"引擎算错"与"套了格式的显示值"）｜`cf_blank_probe.js`（空白簿 + API 建三类条件格式规则，剥离导入变量）｜`cf_official_api_probe.js`（同一段代码在官网 playground 跑一遍，分离"我们的构建"与"产品能力"）｜`io_shot_sheet.js`（按表名切表、两侧同缩放截图，第 4 个参数是缩放比，**缩放优先于滚动**）｜`compose_surface_diff.py`（曲面图缺失对照图：上下两段 + 计数徽标）
+  - **读数口径与局部取证（2026-11-06 晚增补）**：`formula_readback_probe.js`（同一格同时读 `getValues()` / `getDisplayValue()` / 快照 `cellData.v` / 数字格式，区分"引擎算错"与"套了格式的显示值"）｜`cf_blank_probe.js`（空白簿 + API 建三类条件格式规则，剥离导入变量）｜`cf_official_api_probe.js`（同一段代码在官网 playground 跑一遍，分离"我们的构建"与"产品能力"）｜`shot_sheet.js`（按表名切表、两侧同缩放截图，第 4 个参数是缩放比，**缩放优先于滚动**）｜`compose_surface_diff.py`（曲面图缺失对照图：上下两段 + 计数徽标）
   - **展示台**：`build_showcase.py`（多份 md 合并成单页成果工程：`DOCS` 列表追加即入册，图片 base64 内嵌，自动重建 nav）+ `verify_showcase.js`（逐 tab 切换冒烟：h2/table/img 计数、图片解码、pageerror）
 - `templates/dual-pane-harness/` — 双栏对照台模板（`index.html` 功能对照+性能基准+API 检查三视图、`js/perf.js` 双引擎适配层、`js/workload.js` 负载生成器、`js/api-probe.js` 136 项探针表、`README.md` 口径说明）。复制后需自备 `vendor/`（SpreadJS 模块包 + Univer 本地 bundle），详见 `references/dual-pane-harness.md`。

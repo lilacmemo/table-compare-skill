@@ -146,7 +146,7 @@ window.__wb = APP.uni.getActiveWorkbook()       // 重挂，这一步漏了整�
 - **代理不能删 `content-encoding`**：上游返回 gzip，删了这个头会把压缩字节当明文喂给 `JSON.parse`，表现为 `importSheetToSnapshotAsync` **静默返回 undefined**（不报错，最难查）。
 - 代理要把 `set-cookie` 里的 `Domain=office.univer.ai` 和 `Secure` 摘掉，否则本机存不下。
 
-`scripts/io_serve_https.js` 已实现全部四点，自签证书放 `tools/cert.pem|key.pem`，Playwright 用 `ignoreHTTPSErrors: true` 忽略告警。
+`scripts/serve.js` 已实现全部四点，自签证书放 `tools/cert.pem|key.pem`，Playwright 用 `ignoreHTTPSErrors: true` 忽略告警。
 
 ## 3. 用例注册表契约（新增模块只做这一件事）
 
@@ -351,7 +351,7 @@ function applyUiDowngrade(results, moduleKey) {
 
 按顺序做，缺一项就跑不起来：
 
-1. `tools/serve.js`（`io_serve_https.js`）+ 自签证书 → 起 8124
+1. `tools/serve.js`+ 自签证书 → 起 8124
 2. `vendor/spreadjs/`：`@grapecity-software/spread-sheets` + `-shapes` + `-charts` + `-io` + `-pdf`（**加载顺序不可换**，charts 依赖 Shapes）
 3. `vendor/univer-pro.bundle.js`：`tools/build_pro_bundle.js` + esbuild，license 从客户授权文件读
 4. `js/app.js`：装配 + `APP.*` 工具（照现有文件改 SAMPLES 表即可）

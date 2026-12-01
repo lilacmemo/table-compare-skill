@@ -5,13 +5,21 @@
 #   out/pdf/excel-print.pdf            Excel 打印输出（效果层基准）
 # 注意：Excel 的 PageSetup 只能在**已激活**的工作表上可靠读取，必须逐表 Activate。
 
+param(
+    [string]$Sample = '',
+    [string]$OutJson = '',
+    [string]$OutPdf = ''
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$sample = Join-Path $root 'samples\打印-PDF-多元素样本.xlsx'
-$outJson = Join-Path $root 'out\data\print-excel-oracle.json'
-$outPdfDir = Join-Path $root 'out\pdf'
+if (-not $Sample) { $Sample = Join-Path $root 'samples\打印-PDF-多元素样本.xlsx' }
+if (-not $OutJson) { $OutJson = Join-Path $root 'out\data\print-excel-oracle.json' }
+if (-not $OutPdf) { $OutPdf = Join-Path $root 'out\pdf\excel-print.pdf' }
+$sample = $Sample
+$outJson = $OutJson
+$outPdfDir = Split-Path -Parent $OutPdf
 if (-not (Test-Path $outPdfDir)) { New-Item -ItemType Directory -Path $outPdfDir | Out-Null }
-$outPdf = Join-Path $outPdfDir 'excel-print.pdf'
+$outPdf = $OutPdf
 
 $xl = New-Object -ComObject Excel.Application
 $xl.Visible = $false
@@ -48,6 +56,18 @@ foreach ($ws in $wb.Worksheets) {
         footerRight        = [string]$ps.RightFooter
         printArea          = [string]$ps.PrintArea
         centerFooterNote   = ''
+        printTitleRows     = [string]$ps.PrintTitleRows
+        printTitleColumns  = [string]$ps.PrintTitleColumns
+        printHeadings      = [bool]$ps.PrintHeadings
+        blackAndWhite      = [bool]$ps.BlackAndWhite
+        draft              = [bool]$ps.Draft
+        printErrors        = [int]$ps.PrintErrors
+        printComments      = [int]$ps.PrintComments
+        order              = [int]$ps.Order
+        firstPageNumber    = [int]$ps.FirstPageNumber
+        differentFirstPage = [bool]$ps.DifferentFirstPageHeaderFooter
+        differentOddEven   = [bool]$ps.OddAndEvenPagesHeaderFooter
+        zoomPercent        = [int]$ps.Zoom
     }
 }
 

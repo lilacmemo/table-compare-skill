@@ -90,40 +90,55 @@ def compose():
             im = trim_white(im, max_frac=0.74)
         imgs.append((im, title, color, note))
 
-    W = 1180
-    GAP, PAD, HEAD = 20, 24, 74
-    TAG_H, NOTE_H = 30, 46
+    # 三栏**横向并排**（左 Excel → 中 SpreadJS → 右 Univer），
+    # 竖排时两张 UI 隔着一整页 PDF 相望，视线要跨 2800px 才能比同一处设置。
+    GAP, PAD, HEAD = 14, 22, 74
+    TAG_H, NOTE_LH = 30, 20
+    W = 740
+
+    def wrap(text, fnt, maxw):
+        lines, cur = [], ''
+        for ch in text:
+            if fnt.getlength(cur + ch) > maxw and cur:
+                lines.append(cur)
+                cur = ch
+            else:
+                cur += ch
+        if cur:
+            lines.append(cur)
+        return lines
 
     fitted = []
     for im, title, color, note in imgs:
         w, h = im.size
         nh = int(h * W / w)
-        fitted.append((im.resize((W, nh), Image.LANCZOS), title, color, note))
+        fitted.append((im.resize((W, nh), Image.LANCZOS), title, color,
+                       wrap(note, font(12), W - 2) if note else []))
 
-    H = HEAD + PAD
-    for im, _, _, note in fitted:
-        H += TAG_H + im.size[1] + (NOTE_H if note else 0) + GAP
-    H += PAD
+    note_h = max(len(n) for _, _, _, n in fitted) * NOTE_LH + 10
+    body_h = max(im.size[1] for im, _, _, _ in fitted)
+    Wc = PAD * 2 + W * 3 + GAP * 2
+    H = HEAD + PAD + TAG_H + body_h + note_h + PAD
 
-    canvas = Image.new('RGB', (W + PAD * 2, H), '#eceef3')
+    canvas = Image.new('RGB', (Wc, H), '#eceef3')
     d = ImageDraw.Draw(canvas)
 
-    d.rectangle([0, 0, canvas.size[0], HEAD], fill='#1b2433')
+    d.rectangle([0, 0, Wc, HEAD], fill='#1b2433')
     d.text((PAD, 16), 'SpreadJS vs Univer Pro · 打印预览与打印输出（基准：Excel 本体）', font=font(23, True), fill='#ffffff')
     d.text((PAD, 46), '同一份《打印-PDF-多元素样本.xlsx》：Excel 自己打印的页面 → 两家打开后看到的打印界面',
            font=font(13), fill='#9aa8c0')
 
-    y = HEAD + PAD
-    for im, title, color, note in fitted:
-        tw = d.textlength(title, font=font(14, True))
-        d.rectangle([PAD, y, PAD + tw + 20, y + TAG_H - 6], fill=color)
-        d.text((PAD + 10, y + 5), title, font=font(14, True), fill='#ffffff')
+    for i, (im, title, color, note) in enumerate(fitted):
+        x = PAD + i * (W + GAP)
+        y = HEAD + PAD
+        tw = d.textlength(title, font=font(13, True))
+        d.rectangle([x, y, x + tw + 18, y + TAG_H - 6], fill=color)
+        d.text((x + 9, y + 5), title, font=font(13, True), fill='#ffffff')
         yy = y + TAG_H
-        canvas.paste(im, (PAD, yy))
-        d.rectangle([PAD - 1, yy - 1, PAD + W, yy + im.size[1]], outline='#c9d0dc')
-        if note:
-            d.text((PAD, yy + im.size[1] + 10), note, font=font(13), fill='#3c4658')
-        y += TAG_H + im.size[1] + (NOTE_H if note else 0) + GAP
+        canvas.paste(im, (x, yy))
+        d.rectangle([x - 1, yy - 1, x + W, yy + body_h], outline='#c9d0dc')
+        for k, line in enumerate(note):
+            d.text((x, yy + body_h + 10 + k * NOTE_LH), line, font=font(12), fill='#3c4658')
 
     if not os.path.isdir(ASSETS):
         os.makedirs(ASSETS)
