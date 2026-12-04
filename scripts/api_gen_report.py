@@ -8,6 +8,10 @@
 
 "能不能读回"单独一列展示，不再参与 PASS/FAIL 判定——读不回不等于没有 API。
 """
+
+if __name__ == '__main__':
+    raise SystemExit('This historical generator counts call success as PASS. It is disabled for final reports. Adapt probes to the current evidence schema and run audit_results.py instead; see references/api-probe-method.md.')
+
 import json, os
 from collections import defaultdict
 

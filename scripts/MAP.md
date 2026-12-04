@@ -2,7 +2,13 @@
 
 > 最后同步：2026-12-01，与 `D:\workbuddy\spreadjs vs univer\对比工程\tools\` 对齐。
 
-## 一、先看这条：脚本要在哪跑
+## 当前使用边界
+
+该索引保留 2026-12-01 的工程脚本与路径约定。现行名称不代表对任意新工程即插即用；先检查根目录、版本、授权、断言和输出路径。旧生成器的统计不能替代当前证据裁定，`api_gen_report.py` 已禁止直接执行。
+
+新增 `audit_results.py` / `test_audit_results.py` 为独立标准库工具，可在技能目录运行；前者接收显式输入和证据根目录，不依赖工程相对位置。用法见 `references/result-audit-schema.md`。旧 `build_delivery_all.py` / `pack_delivery_all.py` 的输出须按 `references/report-delivery.md` 再验收，特别检查绝对路径、node_modules、凭据与截图语义。
+
+## 一、先看这条：工程脚本要在哪跑
 
 `scripts/` 里的脚本**不是**拿来原地跑的。它们按「自己在 `<工程>/tools/` 下」推导路径：
 

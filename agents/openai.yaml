@@ -1,0 +1,4 @@
+interface:
+  display_name: "表格 SDK 对比"
+  short_description: "以 Excel 为基准，核查 API、导入导出、界面和性能，交付可分享的对比报告"
+  default_prompt: "使用 $table-sdk-compare 按当前约定的产品和版本执行测试，先核查历史覆盖与 Excel 基准，再生成清晰的差异报告并验证分享包。"

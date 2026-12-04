@@ -1,5 +1,7 @@
 # SpreadJS vs Univer 对照台
 
+> 历史模板，复制前先读技能的 execution-quality-gates.md 与 api-probe-method.md。旧 API 与状态要按当前版本适配；模板内“不抛错”记录不能直接计为效果通过。最终比较需加入 Excel 基准与实际操作/画面证据。
+
 一个本地双栏工具：左边 SpreadJS、右边 Univer，**同一份设置代码 / 同一份负载在两侧执行**，肉眼与数字直接对比。三个视图：
 
 - **功能对照**：逐项跑 API 代码，异常即 FAIL（对应"公开 API 调通才算支持"的判定口径）
